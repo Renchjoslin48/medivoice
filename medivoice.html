@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediVoice AI</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+            background:#eef4fb;
+        }
+
+        /* HEADER */
+
+        header{
+            background:linear-gradient(135deg,#0d6efd,#00b4d8);
+            color:white;
+            padding:25px;
+            text-align:center;
+            box-shadow:0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .logo{
+            font-size:60px;
+            margin-bottom:10px;
+        }
+
+        header h1{
+            font-size:42px;
+        }
+
+        header p{
+            margin-top:10px;
+            font-size:18px;
+        }
+
+        /* DASHBOARD */
+
+        .dashboard{
+            width:95%;
+            margin:30px auto;
+
+            display:grid;
+
+            grid-template-columns:
+            repeat(auto-fit,minmax(350px,1fr));
+
+            gap:25px;
+        }
+
+        .card{
+            background:white;
+
+            border-radius:18px;
+
+            padding:25px;
+
+            box-shadow:0 5px 15px rgba(0,0,0,0.1);
+
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-5px);
+        }
+
+        .card h2{
+            color:#0d6efd;
+            margin-bottom:20px;
+        }
+
+        input,textarea{
+
+            width:100%;
+
+            padding:12px;
+
+            margin-bottom:15px;
+
+            border:1px solid #ccc;
+
+            border-radius:10px;
+
+            font-size:16px;
+        }
+
+        textarea{
+            resize:none;
+            height:120px;
+        }
+
+        button{
+
+            background:#0d6efd;
+
+            color:white;
+
+            border:none;
+
+            padding:12px 18px;
+
+            border-radius:10px;
+
+            cursor:pointer;
+
+            margin-top:10px;
+
+            margin-right:10px;
+
+            font-size:15px;
+
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#084298;
+        }
+
+        .status{
+
+            margin-top:15px;
+
+            font-weight:bold;
+        }
+
+        /* REPORT BOX */
+
+        .report-box{
+
+            background:#f8f9fa;
+
+            border-left:6px solid #0d6efd;
+
+            padding:20px;
+
+            border-radius:10px;
+
+            min-height:250px;
+        }
+
+        /* HEALTH STATS */
+
+        .stats{
+            display:flex;
+            justify-content:space-between;
+            margin-top:20px;
+        }
+
+        .stat-box{
+
+            background:#f1f7ff;
+
+            padding:15px;
+
+            width:30%;
+
+            text-align:center;
+
+            border-radius:12px;
+        }
+
+        .stat-box h3{
+            color:#0d6efd;
+        }
+
+        .live{
+            color:green;
+            font-weight:bold;
+        }
+
+        footer{
+            margin-top:40px;
+            background:#0d6efd;
+            color:white;
+            text-align:center;
+            padding:15px;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<header>
+
+    <div class="logo">
+        <i class="fa-solid fa-heart-pulse"></i>
+    </div>
+
+    <h1>MediVoice AI</h1>
+
+    <p>
+        AI Powered Voice-Based Medical Report Generator
+    </p>
+
+</header>
+
+<div class="dashboard">
+
+    <!-- LOGIN -->
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-user-doctor"></i>
+            Doctor Login
+        </h2>
+
+        <input type="text"
+        id="doctorUser"
+        placeholder="Username">
+
+        <input type="password"
+        id="doctorPass"
+        placeholder="Password">
+
+        <button onclick="login()">
+            Login
+        </button>
+
+        <p class="status" id="loginStatus"></p>
+
+    </div>
+
+    <!-- PATIENT REPORT -->
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-file-medical"></i>
+            Patient Medical Report
+        </h2>
+
+        <input type="text"
+        id="patientName"
+        placeholder="Patient Name">
+
+        <textarea id="symptoms"
+        placeholder="Symptoms"></textarea>
+
+        <textarea id="diagnosis"
+        placeholder="Diagnosis"></textarea>
+
+        <button onclick="startVoice()">
+            🎤 Voice Input
+        </button>
+
+        <button onclick="saveReport()">
+            💾 Save Report
+        </button>
+
+        <button onclick="downloadPDF()">
+            📄 Download PDF
+        </button>
+
+        <p class="status" id="status"></p>
+
+    </div>
+
+    <!-- REPORT PREVIEW -->
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-notes-medical"></i>
+            Generated Report
+        </h2>
+
+        <div class="report-box"
+        id="reportPreview">
+
+            No Report Generated
+
+        </div>
+
+    </div>
+
+    <!-- LIVE HEALTH -->
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-heart-circle-pulse"></i>
+            Live Patient Monitoring
+        </h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+
+                <h3>❤️ BPM</h3>
+
+                <p id="heartRate">72</p>
+
+            </div>
+
+            <div class="stat-box">
+
+                <h3>🩸 SpO₂</h3>
+
+                <p id="oxygen">98%</p>
+
+            </div>
+
+            <div class="stat-box">
+
+                <h3>🌡 Temp</h3>
+
+                <p id="temp">36.8°C</p>
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <p class="live">
+            ● Live Monitoring Active
+        </p>
+
+    </div>
+
+</div>
+
+<footer>
+
+    © 2026 MediVoice AI |
+    Biomedical Engineering Project
+
+</footer>
+
+<script>
+
+    // LOGIN
+
+    function login(){
+
+        const user =
+        document.getElementById("doctorUser").value;
+
+        const pass =
+        document.getElementById("doctorPass").value;
+
+        if(user === "doctor" && pass === "1234"){
+
+            document.getElementById("loginStatus").innerHTML =
+            "✅ Login Successful";
+
+        }else{
+
+            document.getElementById("loginStatus").innerHTML =
+            "❌ Invalid Login";
+        }
+    }
+
+    // VOICE RECOGNITION
+
+    function startVoice(){
+
+        if (!('webkitSpeechRecognition' in window)) {
+
+            alert("Speech Recognition not supported");
+
+            return;
+        }
+
+        const recognition =
+        new webkitSpeechRecognition();
+
+        recognition.lang = "en-US";
+
+        recognition.start();
+
+        document.getElementById("status").innerHTML =
+        "🎤 Listening... Speak Now";
+
+        recognition.onresult = function(event){
+
+            const text =
+            event.results[0][0].transcript;
+
+            document.getElementById("symptoms").value =
+            text;
+
+            analyzeSymptoms(text);
+
+            document.getElementById("status").innerHTML =
+            "✅ Voice Recognized";
+        };
+
+        recognition.onerror = function(event){
+
+            document.getElementById("status").innerHTML =
+            "❌ Mic Error: " + event.error;
+        };
+    }
+
+    // AI ANALYSIS
+
+    function analyzeSymptoms(text){
+
+        text = text.toLowerCase();
+
+        let diagnosis =
+        "General Checkup Needed";
+
+        if(text.includes("fever")){
+
+            diagnosis =
+            "Possible Viral Fever";
+        }
+
+        if(text.includes("cough")){
+
+            diagnosis =
+            "Possible Cold or Flu";
+        }
+
+        if(text.includes("chest pain")){
+
+            diagnosis =
+            "Possible Cardiac Problem";
+        }
+
+        if(text.includes("headache")){
+
+            diagnosis =
+            "Possible Migraine";
+        }
+
+        document.getElementById("diagnosis").value =
+        diagnosis;
+
+        generateReport();
+    }
+
+    // REPORT GENERATION
+
+    function generateReport(){
+
+        const patient =
+        document.getElementById("patientName").value;
+
+        const symptoms =
+        document.getElementById("symptoms").value;
+
+        const diagnosis =
+        document.getElementById("diagnosis").value;
+
+        document.getElementById("reportPreview").innerHTML =
+
+        `
+        <h3>🏥 MEDICAL REPORT</h3>
+
+        <br>
+
+        <b>Patient Name:</b>
+        ${patient}
+
+        <br><br>
+
+        <b>Symptoms:</b>
+        ${symptoms}
+
+        <br><br>
+
+        <b>Diagnosis:</b>
+        ${diagnosis}
+
+        <br><br>
+
+        <b>Status:</b>
+        Stable
+        `;
+    }
+
+    // SAVE REPORT
+
+    function saveReport(){
+
+        generateReport();
+
+        const report = {
+
+            patient:
+            document.getElementById("patientName").value,
+
+            symptoms:
+            document.getElementById("symptoms").value,
+
+            diagnosis:
+            document.getElementById("diagnosis").value
+        };
+
+        localStorage.setItem(
+            "medicalReport",
+            JSON.stringify(report)
+        );
+
+        document.getElementById("status").innerHTML =
+        "✅ Report Saved Successfully";
+    }
+
+    // PDF DOWNLOAD
+
+    async function downloadPDF(){
+
+        const { jsPDF } = window.jspdf;
+
+        const doc = new jsPDF();
+
+        const patient =
+        document.getElementById("patientName").value;
+
+        const symptoms =
+        document.getElementById("symptoms").value;
+
+        const diagnosis =
+        document.getElementById("diagnosis").value;
+
+        doc.text(
+        "MEDIVOICE AI MEDICAL REPORT",
+        20,20);
+
+        doc.text(
+        "Patient Name: " + patient,
+        20,40);
+
+        doc.text(
+        "Symptoms: " + symptoms,
+        20,60);
+
+        doc.text(
+        "Diagnosis: " + diagnosis,
+        20,80);
+
+        doc.save("Medical_Report.pdf");
+    }
+
+    // LIVE HEALTH DATA
+
+    setInterval(()=>{
+
+        const heart =
+        Math.floor(Math.random()*40)+60;
+
+        const oxygen =
+        Math.floor(Math.random()*5)+95;
+
+        const temp =
+        (Math.random()*2+36).toFixed(1);
+
+        document.getElementById("heartRate")
+        .innerHTML = heart;
+
+        document.getElementById("oxygen")
+        .innerHTML = oxygen + "%";
+
+        document.getElementById("temp")
+        .innerHTML = temp + "°C";
+
+    },3000);
+
+</script>
+
+</body>
+</html>
